@@ -1,0 +1,116 @@
+import string
+
+def remove_duplicates(keyword):
+    result = ""
+    for char in keyword.upper():
+        if char == "J":
+            char = "I"
+        if char not in result and char in string.ascii_uppercase:
+            result = result + char
+    return result
+
+def generate_matrix (keyword):
+    matrix = []
+    used = set()
+    keyword = remove_duplicates(keyword)
+
+    alphabet = "ABCDEFGHIKLMNOPQRSTUVWXYZ"
+    for char in keyword + alphabet:
+        if char not in used:
+            used.add(char)
+            matrix.append(char)
+
+    grid = [matrix[i:i + 5] for i in range(0, 25, 5)]
+    return grid
+
+def display_matrix (matrix):
+    print("\n Playfair Matrix:")
+    for row in matrix:
+        print(" ".join(row))
+
+def find_position(matrix, char):
+    if char == "J":
+        char = "I"
+    for i in range(5):
+        for j in range(5):
+            if matrix[i][j] == char:
+                return i, j
+    return None
+
+def prepare_text(text):
+    text = text.upper()
+    text = text.replace("J","I")
+    cleaned = ''.join([c for c in text if c in string.ascii_uppercase])
+
+    digraphs = []
+    i = 0
+    while i < len(cleaned):
+       a = cleaned[i]
+       b = cleaned[i+1] if i+1 < len(cleaned) else "X"
+
+       if a==b:
+           digraphs.append(a+"X")
+           i+=1
+       else:
+           digraphs.append(a+b)
+           i+=2
+    if len(digraphs[-1]) == 1:
+        digraphs[-1] += 'X'
+
+    return digraphs
+
+def encrypt_digraphs(digraphs,matrix):
+    result = ""
+    for a,b in digraphs:
+        r1 , c1 = find_position(matrix, a)
+        r2 , c2 = find_position(matrix, b)
+
+        if r1==r2:
+            result += matrix[r1][(c1+1)%5]
+            result += matrix[r2][(c2+1) % 5]
+
+        elif c1==c2:
+            result += matrix[(r1+1)%5][c1]
+            result += matrix[(r2+1)%5][c2]
+
+        else:
+            result += matrix[r1][c2]
+            result += matrix[r2][c1]
+    return result
+
+
+def decrypt_digraphs(digraphs,matrix):
+    result = ""
+    for a,b in digraphs:
+        r1 , c1 = find_position(matrix, a)
+        r2 , c2 = find_position(matrix, b)
+
+        if r1 == r2:
+            result += matrix[r1][(c1 - 1) % 5]
+            result += matrix[r2][(c2 - 1) % 5]
+
+        elif c1 == c2:
+            result += matrix[(r1 - 1) % 5][c1]
+            result += matrix[(r2 - 1) % 5][c2]
+
+        else:
+            result += matrix[r1][c2]
+            result += matrix[r2][c1]
+    return result
+
+
+def main():
+    keyword = input("enter keyword: ").strip()
+    plaintext= input("enter plaintext: ").strip()
+    matrix = generate_matrix(keyword)
+    display_matrix(matrix)
+    digraphs = prepare_text(plaintext)
+    print("\nPrepared Digraphs:", digraphs)
+    encrypted = encrypt_digraphs(digraphs, matrix)
+    print("\nEncrypted Ciphertext:", encrypted)
+    encrypted_pairs = [encrypted[i:i + 2] for i in range(0, len(encrypted), 2)]
+    decrypted = decrypt_digraphs(encrypted_pairs, matrix)
+    print("Decrypted Plaintext:", decrypted)
+
+if __name__ == "__main__":
+    main()

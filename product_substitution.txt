@@ -1,0 +1,60 @@
+print("\n\n")
+plaintext = input("Enter Plaintext (Max length of 16): ")
+plaintext = plaintext.lower().replace(" ", "")[:16]
+n = int(input("Enter the value of N (shift): "))
+
+# Mapping alphabets to numbers and back
+alphaToNum = {chr(i + 97): i for i in range(26)}
+numToAlpha = {i: chr(i + 97) for i in range(26)}
+
+# Padding to make plaintext 16 characters
+while len(plaintext) < 16:
+    plaintext += "z"
+
+# --- Step 1: Caesar Cipher Encryption ---
+ciphertext = ""
+for i in plaintext:
+    ciphertext += numToAlpha[(alphaToNum[i] + n) % 26]
+
+print("\nCAESAR CIPHER:", ciphertext.upper())
+
+# --- Step 2: Transposition Cipher (Matrix-based) ---
+matrix = [[], [], [], []]
+finalcipher = ""
+
+# Fill matrix column-wise (transposition)
+for col in range(4):
+    for row in range(col, len(ciphertext), 4):
+        matrix[col].append(ciphertext[row])
+        finalcipher += ciphertext[row]
+
+print("\nMATRIX:")
+for row in matrix:
+    print(row)
+
+print("\nFINAL CIPHER TEXT:", finalcipher.upper())
+
+# --- DECRYPTION PROCESS ---
+
+# Step 1: Recreate matrix from ciphertext
+matrix = [
+    list(finalcipher[0:4]),
+    list(finalcipher[4:8]),
+    list(finalcipher[8:12]),
+    list(finalcipher[12:16])
+]
+
+# Step 2: Reverse transposition
+recovered = ""
+for i in range(4):
+    for j in range(4):
+        recovered += matrix[j][i]
+
+# Step 3: Reverse Caesar Cipher
+finalplaintext = ""
+for ch in recovered:
+    temp = (alphaToNum[ch] - n) % 26
+    finalplaintext += numToAlpha[temp]
+
+print("\nFINAL PLAINTEXT:", finalplaintext.upper())
+print("\n\n")

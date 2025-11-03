@@ -1,0 +1,41 @@
+from math import gcd
+
+# Input values
+plaintext = int(input("Enter a number to be encrypted: "))
+p = int(input("Enter a prime number p: "))
+q = int(input("Enter a prime number q: "))
+
+# Step 1: Compute n and totient
+n = p * q
+totient = (p - 1) * (q - 1)
+
+# Step 2: Choose public exponent e (coprime with totient)
+e = 3
+while gcd(e, totient) != 1:
+    e += 2  # increment by 2 to keep e odd
+
+# Step 3: Compute private key d (modular multiplicative inverse)
+def mod_inverse(a, m):
+    for d in range(2, m):
+        if (a * d) % m == 1:
+            return d
+    return None
+
+d = mod_inverse(e, totient)
+
+# Step 4: Display key values
+print("\n--- RSA Key Generation ---")
+print(f"p: {p}")
+print(f"q: {q}")
+print(f"n (modulus): {n}")
+print(f"Totient (φ): {totient}")
+print(f"Public Key (e): {e}")
+print(f"Private Key (d): {d}\n")
+
+# Step 5: Encryption
+ciphertext = pow(plaintext, e, n)  # Efficient modular exponentiation
+print("Encrypted Ciphertext:", ciphertext)
+
+# Step 6: Decryption
+decrypted_text = pow(ciphertext, d, n)
+print("Decrypted Plaintext:", decrypted_text)
